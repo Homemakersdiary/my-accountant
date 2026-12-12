@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>My Accountant</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#1f386e">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -96,7 +96,6 @@ textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;ba
 <div><label>Full fee</label><input type="number" id="lf" inputmode="numeric"></div>
 <div><label>Half fee</label><input type="number" id="lh" inputmode="numeric"></div>
 </div>
-<label>Expected deduction % on pending payments (tax etc., optional)</label><input type="number" id="ld" inputmode="decimal" placeholder="e.g. 10">
 <button class="btn" id="la">Add location</button>
 <div class="mut" id="lm"></div>
 </div>
@@ -119,7 +118,7 @@ function loc(id){return S.locs.find(function(l){return l.id===id})}
 S.locs.forEach(function(l){var k=key(l.name);if(seen[k])map[l.id]=seen[k];else{seen[k]=l.id;keep.push(l)}});
 if(keep.length!==S.locs.length){S.locs=keep;S.entries.forEach(function(e){if(map[e.loc])e.loc=map[e.loc]});save()}})();
 var P=null,ED=null,EE=null,PE=null,PG=null,GE=null,TAB='e',SUMT='',RC=null;
-function saveEd(id){var L=loc(id);L.full=+$('#ef').value||0;L.half=+$('#eh').value||0;L.ded=+$('#edp').value||0;ED=null;save();render()}
+function saveEd(id){var L=loc(id);L.full=+$('#ef').value||0;L.half=+$('#eh').value||0;ED=null;save();render()}
 window.saveEd=saveEd;
 var TN={full:'Full fee',half:'Half fee',proc:'Procedure'};
 var _n=new Date(),today=_n.getFullYear()+'-'+('0'+(_n.getMonth()+1)).slice(-2)+'-'+('0'+_n.getDate()).slice(-2);
@@ -135,8 +134,8 @@ $('#et').onchange=syncUI;$('#el').onchange=syncUI;
 $('#la').onclick=function(){
 var n=$('#ln').value.trim().replace(/\s+/g,' ');if(!n)return;
 if(S.locs.some(function(l){return key(l.name)===key(n)})){$('#lm').textContent='"'+n+'" already exists. Each location is listed only once.';return}
-S.locs.push({id:uid(),name:n,full:+$('#lf').value||0,half:+$('#lh').value||0,ded:+$('#ld').value||0});
-$('#lm').textContent='';$('#ln').value='';$('#lf').value='';$('#lh').value='';$('#ld').value='';save();render()};
+S.locs.push({id:uid(),name:n,full:+$('#lf').value||0,half:+$('#lh').value||0});
+$('#lm').textContent='';$('#ln').value='';$('#lf').value='';$('#lh').value='';save();render()};
 
 $('#add').onclick=function(){
 var lid=$('#el').value,t=$('#et').value,d=$('#d').value,L=loc(lid),oth=lid==='__other',on='';
@@ -171,8 +170,8 @@ function render(){
 var cur=$('#el').value;$('#el').innerHTML=S.locs.map(function(l){return '<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join('')+'<option value="__other">➕ Other (type a new place)</option>';if(cur&&$('#el').querySelector('option[value="'+cur+'"]'))$('#el').value=cur;
 $('#locs').innerHTML=S.locs.map(function(l){
 if(P===l.id)return '<div class="row"><span>Delete "'+esc(l.name)+'" and its entries?</span><span><button class="ok" onclick="del(\'l\',\''+l.id+'\')">Delete</button> <button class="no" onclick="P=null;render()">Cancel</button></span></div>';
-if(ED===l.id)return '<div class="row" style="display:block"><b>'+esc(l.name)+'</b><div class="two"><div><label>Full fee</label><input type="number" id="ef" value="'+l.full+'"></div><div><label>Half fee</label><input type="number" id="eh" value="'+l.half+'"></div></div><label>Expected deduction % (tax etc.)</label><input type="number" id="edp" value="'+(l.ded||0)+'"><button class="btn" onclick="saveEd(\''+l.id+'\')">Save fees</button></div>';
-return '<div class="row"><span>'+esc(l.name)+'<br><span class="mut">Full '+fmt(l.full)+' · Half '+fmt(l.half)+(l.ded?' · Deduction '+l.ded+'%':'')+'</span></span><span><button class="ed" onclick="ED=\''+l.id+'\';render()">✎</button><button class="x" onclick="P=\''+l.id+'\';render()">✕</button></span></div>'}).join('')||'<div class="mut">No locations yet.</div>';
+if(ED===l.id)return '<div class="row" style="display:block"><b>'+esc(l.name)+'</b><div class="two"><div><label>Full fee</label><input type="number" id="ef" value="'+l.full+'"></div><div><label>Half fee</label><input type="number" id="eh" value="'+l.half+'"></div></div><button class="btn" onclick="saveEd(\''+l.id+'\')">Save fees</button></div>';
+return '<div class="row"><span>'+esc(l.name)+'<br><span class="mut">Full '+fmt(l.full)+' · Half '+fmt(l.half)+'</span></span><span><button class="ed" onclick="ED=\''+l.id+'\';render()">✎</button><button class="x" onclick="P=\''+l.id+'\';render()">✕</button></span></div>'}).join('')||'<div class="mut">No locations yet.</div>';
 var rec=S.entries.slice().reverse().slice(0,5);
 $('#recent').innerHTML=rec.map(function(e){return line(e,loc(e.loc),'e')}).join('')||'<div class="mut">No entries yet.</div>';
 var m=$('#m').value,g=0,h='',gr=0,gp=0,gd=0,T='';
@@ -182,16 +181,16 @@ var es=S.entries.filter(function(e){return (L.o?(e.loc==='__other'&&key(e.place)
 if(!es.length)return;
 var f=0,fa=0,hf=0,ha=0,pa=0,pc=0;
 es.forEach(function(e){if(e.type==='full'){f+=e.n;fa+=e.amt}else if(e.type==='half'){hf+=e.n;ha+=e.amt}else{pc++;pa+=e.amt}});
-var tot=fa+ha+pa;g+=tot;var pen=0;es.forEach(function(e){if(e.st==='p')pen+=e.amt});var rc=tot-pen,dd=Math.round(pen*(1-(L.ded||0)/100));gp+=pen;gr+=rc;gd+=dd;T+='\n'+L.name+': Full '+f+' ('+fmt(fa)+'), Half '+hf+' ('+fmt(ha)+'), Procedures '+pc+' ('+fmt(pa)+') = '+fmt(tot)+(pen?' [Pending '+fmt(pen)+']':'');
+var tot=fa+ha+pa;g+=tot;var pen=0;es.forEach(function(e){if(e.st==='p')pen+=e.amt});var rc=tot-pen;gp+=pen;gr+=rc;T+='\n'+L.name+': Full '+f+' ('+fmt(fa)+'), Half '+hf+' ('+fmt(ha)+'), Procedures '+pc+' ('+fmt(pa)+') = '+fmt(tot)+(pen?' [Pending '+fmt(pen)+']':'');
 es.sort(function(a,b){return a.date<b.date?-1:1});
 h+='<div class="card"><h2>'+esc(L.name)+'</h2>'+
 '<div class="row"><span>Full fee: '+f+' patients</span><b>'+fmt(fa)+'</b></div>'+
 '<div class="row"><span>Half fee: '+hf+' patients</span><b>'+fmt(ha)+'</b></div>'+
 '<div class="row"><span>Procedures: '+pc+'</span><b>'+fmt(pa)+'</b></div>'+
 '<div class="row tot"><span>Location total</span><span>'+fmt(tot)+'</span></div>'+
-'<div class="row"><span>Received</span><b>'+fmt(rc)+'</b></div>'+(pen?'<div class="row"><span>Pending</span><b>'+fmt(pen)+'</b></div>'+(L.ded?'<div class="row"><span class="mut">Pending after '+L.ded+'% deduction (est.)</span><b>'+fmt(dd)+'</b></div>':''):'')+'<details><summary class="mut">Date-wise details</summary>'+es.map(function(e){return line(e,null,'s')}).join('')+'</details></div>'});
+'<div class="row"><span>Received</span><b>'+fmt(rc)+'</b></div>'+(pen?'<div class="row"><span>Pending</span><b>'+fmt(pen)+'</b></div>'+'':'')+'<details><summary class="mut">Date-wise details</summary>'+es.map(function(e){return line(e,null,'s')}).join('')+'</details></div>'});
 $('#sum').innerHTML=h||'<div class="card mut">No entries this month.</div>';
-$('#gt').textContent=fmt(g);$('#gs').textContent=gp?'Received '+fmt(gr)+' · Pending '+fmt(gp)+(gd!==gp?' (about '+fmt(gd)+' after deduction)':''):'';SUMT=T?'Income summary '+m+'\nTotal: '+fmt(g)+(gp?'\nReceived: '+fmt(gr)+'\nPending: '+fmt(gp):'')+'\n'+T:'No entries for '+m;renderCh();syncUI()}
+$('#gt').textContent=fmt(g);$('#gs').textContent=gp?'Received '+fmt(gr)+' · Pending '+fmt(gp)+'':'';SUMT=T?'Income summary '+m+'\nTotal: '+fmt(g)+(gp?'\nReceived: '+fmt(gr)+'\nPending: '+fmt(gp):'')+'\n'+T:'No entries for '+m;renderCh();syncUI()}
 $('#m').onchange=render;
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function mlab(m){return MN[+m.slice(5)-1]+' '+m.slice(0,4)}
@@ -241,7 +240,7 @@ if(RC!==txt){RC=txt;$('#bm').textContent='This replaces the current data. Tap Re
 S={locs:d.locs,entries:d.entries,charity:d.charity||{pct:10,base:'all',gives:[]}};RC=null;save();render();$('#bm').textContent='Restored: '+S.locs.length+' locations, '+S.entries.length+' entries.'}
 catch(e){$('#bm').textContent='This does not look like a valid backup.'}};
 render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=3').catch(function(){});
 </script>
 </body>
 </html>
