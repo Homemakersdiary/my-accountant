@@ -1,6 +1,6 @@
 {
- "name": "Doctor Accounts",
- "short_name": "Accounts",
+ "name": "My Accountant",
+ "short_name": "My Accountant",
  "description": "Clinic income tracker",
  "start_url": "./",
  "scope": "./",
