@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Doctor Accounts</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f386e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A clinic income tracker for a doctor who works at several locations. Log patients at full or half fee and procedures per date, then see monthly totals per location and overall. Simple mobile-friendly ledger.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -225,9 +229,10 @@ $('#sh').onclick=function(){if(navigator.share){navigator.share({text:SUMT}).cat
 $('#cp').onclick=function(){$('#sm').textContent=cp('#st',SUMT)?'Copied. Paste it in WhatsApp.':'Select the text above and copy it.'};
 function bkText(){return JSON.stringify({app:'doctor-accounts',v:1,data:S})}
 $('#bc').onclick=function(){$('#bm').textContent=cp('#bt',bkText())?'Backup text copied. Paste it in a WhatsApp chat with yourself.':'Select the text above and copy it.'};
+function dl(t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='doctor-accounts-backup-'+today+'.json';document.body.appendChild(a);a.click();a.remove();$('#bm').textContent='Backup downloaded. Check your Downloads folder.'}
 $('#bk').onclick=function(){var t=bkText();
-if(!window.claude||!claude.use){$('#bm').textContent='File download is not available here. Use "Copy backup as text".';return}
-claude.use('downloads').then(function(d){if(!d){$('#bm').textContent='File download is not available here. Use "Copy backup as text".';return}
+if(!window.claude||!claude.use){dl(t);return}
+claude.use('downloads').then(function(d){if(!d){dl(t);return}
 return d.save({filename:'doctor-accounts-backup-'+today+'.json',data:new Blob([t],{type:'application/json'})}).then(function(){$('#bm').textContent='Backup saved.'})}).catch(function(e){$('#bm').textContent=(e&&e.code==='declined')?'Cancelled.':'Could not save a file. Use "Copy backup as text".'})};
 $('#rf').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('#rt').value=r.result;RC=null;$('#bm').textContent='File loaded. Tap Restore.'};r.readAsText(f)};
 $('#rb').onclick=function(){var txt=$('#rt').value.trim();
@@ -236,6 +241,7 @@ if(RC!==txt){RC=txt;$('#bm').textContent='This replaces the current data. Tap Re
 S={locs:d.locs,entries:d.entries,charity:d.charity||{pct:10,base:'all',gives:[]}};RC=null;save();render();$('#bm').textContent='Restored: '+S.locs.length+' locations, '+S.entries.length+' entries.'}
 catch(e){$('#bm').textContent='This does not look like a valid backup.'}};
 render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
 </html>
